@@ -1,0 +1,172 @@
+﻿@model Aerolinea.Core.Models.Vuelo
+
+@{
+    ViewData["Title"] = "Confirmar Compra";
+    var asientoSeleccionado = ViewBag.AsientoSeleccionado as string;
+    decimal impuestos = Model.Precio * 0.18m;
+    decimal total = Model.Precio + impuestos;
+}
+
+<style>
+    .flight-card {
+        border-radius: 1rem;
+        overflow: hidden;
+    }
+
+    .precio-destacado {
+        font-size: 2.5rem;
+        font-weight: 900;
+        color: #198754;
+    }
+
+    .form-floating>.form-control {
+        height: calc(3.5rem + 2px);
+    }
+</style>
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            @* Cabecera de confirmación *@
+            <div class="text-center mb-4">
+                <h2 class="fw-bold text-primary mb-2">
+                    <i class="fas fa-check-circle me-2"></i> Confirmar tu Reserva
+                </h2>
+                <p class="lead text-muted">Revisa los detalles antes de proceder al pago</p>
+            </div>
+
+            <div class="row g-4">
+                @* IZQUIERDA: Resumen del Vuelo *@
+                <div class="col-lg-7">
+                    <div class="card flight-card shadow border-0 mb-4">
+                        <div class="card-header bg-primary text-white py-3">
+                            <h5 class="mb-0"><i class="fas fa-plane me-2"></i> Detalles del Vuelo</h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="row mb-3">
+                                <div class="col-6">
+                                    <small class="text-muted d-block text-uppercase fw-bold">Vuelo</small>
+                                    <h4 class="fw-bold text-dark">@Model.CodigoVuelo</h4>
+                                </div>
+                                <div class="col-6 text-end">
+                                    <small class="text-muted d-block text-uppercase fw-bold">Estado</small>
+                                    <span class="badge bg-success px-3 py-2">@Model.Estado</span>
+                                </div>
+                            </div>
+
+                            <hr />
+
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div>
+                                    <h3 class="fw-bold mb-0">@Model.Origen.Split('-')[0].Trim()</h3>
+                                    <small class="text-muted">@Model.FechaSalida.ToString("dd MMM, HH:mm")</small>
+                                </div>
+                                <div class="text-center px-3">
+                                    <i class="fas fa-plane fa-2x text-primary"></i>
+                                    <div class="text-muted small">Vuelo Directo</div>
+                                </div>
+                                <div class="text-end">
+                                    <h3 class="fw-bold mb-0">@Model.Destino.Split('-')[0].Trim()</h3>
+                                    <small class="text-muted">@Model.FechaLlegada.ToString("dd MMM, HH:mm")</small>
+                                </div>
+                            </div>
+
+                            <div class="bg-light rounded p-3">
+                                <div class="row text-center">
+                                    <div class="col-4">
+                                        <small class="text-muted d-block">ASIENTO</small>
+                                        <span class="fs-3 fw-bold text-primary">@asientoSeleccionado</span>
+                                    </div>
+                                    <div class="col-4 border-start border-end">
+                                        <small class="text-muted d-block">CLASE</small>
+                                        <span class="fw-bold">ECONOMY</span>
+                                    </div>
+                                    <div class="col-4">
+                                        <small class="text-muted d-block">EQUIPAJE</small>
+                                        <span class="fw-bold">23 KG</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @* Formulario de Datos del Pasajero *@
+                    <div class="card shadow border-0">
+                        <div class="card-header bg-white py-3">
+                            <h5 class="mb-0"><i class="fas fa-user me-2"></i> Información del Pasajero</h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <form asp-action="ProcesarCompra" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="VueloId" value="@Model.Id" />
+                                <input type="hidden" name="NumeroAsiento" value="@asientoSeleccionado" />
+
+                                <div class="form-floating mb-4">
+                                    <input type="text" name="PasajeroNombre" class="form-control" id="nombre" placeholder="Nombre" required />
+                                    <label for="nombre"><i class="fas fa-user me-2"></i>Nombre Completo del Pasajero</label>
+                                </div>
+
+                                <div class="alert alert-info border-0 mb-4">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <small>
+                                        <strong>Nota:</strong> Tu documento de identidad será solicitado al momento del check-in en el aeropuerto.
+                                    </small>
+                                </div>
+
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-success btn-lg fw-bold py-3 shadow">
+                                        <i class="fas fa-lock me-2"></i> Confirmar y Pagar $@total.ToString("N2")
+                                    </button>
+                                    <a asp-action="SeleccionarAsiento" asp-route-id="@Model.Id" class="btn btn-outline-secondary">
+                                        <i class="fas fa-arrow-left me-2"></i> Cambiar Asiento
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                @* DERECHA: Resumen de Precios *@
+                <div class="col-lg-5">
+                    <div class="card shadow border-0 sticky-top" style="top: 20px;">
+                        <div class="card-header bg-light py-3">
+                            <h5 class="mb-0"><i class="fas fa-receipt me-2"></i> Resumen de Compra</h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between mb-3">
+                                <span class="text-muted">Tarifa Base</span>
+                                <span class="fw-bold">$@Model.Precio.ToString("N2")</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-3">
+                                <span class="text-muted">Impuestos (ITBIS 18%)</span>
+                                <span class="fw-bold">$@impuestos.ToString("N2")</span>
+                            </div>
+                            <hr />
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fs-5 fw-bold">TOTAL</span>
+                                <span class="precio-destacado">$@total.ToString("N2")</span>
+                            </div>
+
+                            <div class="alert alert-info border-0 mt-4 mb-0">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <small>
+                                    <strong>Incluye:</strong>
+                                    <ul class="mb-0 mt-2 ps-3">
+                                        <li>Equipaje de mano (10kg)</li>
+                                        <li>Equipaje facturado (23kg)</li>
+                                        <li>Seguro básico de viaje</li>
+                                    </ul>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-3">
+                        <img src="https://intec.edu.do/assets/images/logo.png" alt="Logo" style="height: 40px; opacity: 0.5;" />
+                        <p class="text-muted small mt-2">Transacciones seguras protegidas</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

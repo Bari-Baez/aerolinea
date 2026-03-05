@@ -1,0 +1,86 @@
+﻿@model Aerolinea.Core.Models.Usuario // O Aerolinea.Core.Models.Usuario según tu namespace
+
+@{
+    ViewData["Title"] = "Registrarse";
+}
+
+<div class="row justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="col-md-5 col-lg-4">
+        <div class="card shadow-lg border-0 rounded-lg">
+            <div class="card-header bg-success text-white text-center py-3">
+                <h3 class="fw-bold my-1"><i class="fas fa-user-plus me-2"></i>Crear Cuenta</h3>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-muted text-center small mb-3">
+                    <i class="bi bi-info-circle"></i> Regístrate como cliente para comprar tus boletos
+                </p>
+
+                <form method="post" action="@Url.Action("Registro", "Account")">
+                    @Html.AntiForgeryToken()
+
+                    <div class="form-floating mb-3">
+                        <input type="text" name="nombreCompleto" class="form-control" id="floatingNombre" placeholder="Juan Pérez" required>
+                        <label for="floatingNombre"><i class="fas fa-user me-2 text-muted"></i>Nombre Completo</label>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input type="email" name="email" class="form-control" id="floatingEmail" placeholder="name@example.com" required>
+                        <label for="floatingEmail"><i class="fas fa-envelope me-2 text-muted"></i>Email</label>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input type="password" name="password" class="form-control" id="floatingPassword" placeholder="Contraseña" required minlength="6">
+                        <label for="floatingPassword"><i class="fas fa-lock me-2 text-muted"></i>Contraseña</label>
+                        <small class="form-text text-muted d-block mt-1">Mínimo 6 caracteres</small>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input type="password" name="confirmPassword" class="form-control" id="floatingConfirm" placeholder="Confirmar Contraseña" required minlength="6">
+                        <label for="floatingConfirm"><i class="fas fa-lock me-2 text-muted"></i>Confirmar Contraseña</label>
+                    </div>
+
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        @foreach (var modelState in ViewData.ModelState.Values)
+                        {
+                            @foreach (var error in modelState.Errors)
+                            {
+                                <div class="alert alert-danger py-2 text-center" role="alert">
+                                    <i class="fas fa-exclamation-triangle me-1"></i> @error.ErrorMessage
+                                </div>
+                            }
+                        }
+                    }
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-success btn-lg shadow-sm">
+                            Registrarse <i class="fas fa-user-check ms-2"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer text-center py-3 bg-light border-0 rounded-bottom">
+                <div class="small">
+                    ¿Ya tienes cuenta? 
+                    <a href="@Url.Action("Login", "Account")" class="text-success fw-bold">Inicia sesión aquí</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Validación en tiempo real para contraseñas
+        document.getElementById('floatingConfirm').addEventListener('change', function() {
+            const password = document.getElementById('floatingPassword').value;
+            const confirm = this.value;
+            
+            if (password !== confirm) {
+                this.classList.add('is-invalid');
+            } else {
+                this.classList.remove('is-invalid');
+            }
+        });
+    </script>
+}

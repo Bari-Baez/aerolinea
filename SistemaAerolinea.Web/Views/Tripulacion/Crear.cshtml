@@ -1,0 +1,73 @@
+﻿@model Aerolinea.Core.Models.Tripulacion
+
+@{
+    ViewData["Title"] = "Registrar Empleado";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5" style="max-width: 600px;">
+    <div class="card shadow-lg border-0 rounded-3">
+        @* Encabezado institucional para Aerolínea INTEC *@
+        <div class="card-header bg-dark text-white py-3">
+            <h4 class="mb-0 text-center"><i class="fas fa-user-plus me-2"></i>Alta de Personal</h4>
+        </div>
+
+        <div class="card-body p-4">
+            <p class="text-muted text-center small mb-4">
+                Complete los datos para registrar al nuevo integrante de la tripulación.
+            </p>
+
+            <form asp-action="Crear" asp-controller="Tripulacion" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Nombre" class="form-label fw-bold">Nombre Completo</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="fas fa-user"></i></span>
+                        <input asp-for="Nombre" class="form-control" placeholder="Ej: Miguel Ventura" required />
+                    </div>
+                    <span asp-validation-for="Nombre" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Cargo" class="form-label fw-bold">Cargo / Rol Operativo</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="fas fa-briefcase"></i></span>
+                        <select asp-for="Cargo" class="form-select" required>
+                            <option value="">-- Seleccione un cargo --</option>
+                            <option value="Piloto">👨‍✈️ Piloto Principal</option>
+                            <option value="Copiloto">👨‍✈️ Copiloto</option>
+                            <option value="Tripulante">💁 Tripulante de Cabina</option>
+                            <option value="Sobrecargo">👔 Jefe de Cabina (Sobrecargo)</option>
+                        </select>
+                    </div>
+                    <small class="text-muted">Este rol filtrará su aparición en la programación de vuelos.</small>
+                    <span asp-validation-for="Cargo" class="text-danger small"></span>
+                </div>
+
+                @* Campos ocultos *@
+                <input type="hidden" asp-for="Estado" value="true" />
+                <input type="hidden" asp-for="CodigoEmpleado" value="" />
+
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg shadow-sm fw-bold">
+                        <i class="fas fa-save me-2"></i>Guardar en el Sistema
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i> Volver al Listado
+                    </a>
+                </div>
+            </form>
+        </div>
+        <div class="card-footer bg-light text-center py-2">
+            <small class="text-muted font-monospace">Sistema de Gestión Aerolínea INTEC</small>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

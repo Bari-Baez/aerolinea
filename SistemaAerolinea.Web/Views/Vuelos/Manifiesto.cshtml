@@ -1,0 +1,165 @@
+﻿@model Aerolinea.Core.Models.Vuelo
+
+@{
+    ViewData["Title"] = "Manifiesto de Vuelo";
+
+    // Cálculos seguros (C#)
+    var capacidadTotal = Model.Avion?.CapacidadPasajeros ?? 0;
+    var totalPasajeros = Model.Ventas?.Count ?? 0;
+    var ocupacion = (capacidadTotal > 0) ? (totalPasajeros * 100 / capacidadTotal) : 0;
+}
+
+<style>
+    /* ✅ CORRECCIÓN: Usamos @@ para escapar el arroba en CSS dentro de Razor */
+    @@media print {
+        .btn, .navbar, .d-print-none {
+            display: none !important;
+        }
+
+        .container {
+            width: 100% !important;
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .card {
+            box-shadow: none !important;
+            border: 1px solid #000 !important;
+        }
+
+        .table-dark {
+            background-color: #f2f2f2 !important;
+            color: #000 !important;
+        }
+    }
+
+    .manifest-header {
+        border-bottom: 3px solid #0d6efd;
+    }
+
+    .check-box-cell {
+        width: 40px;
+        height: 40px;
+        border: 1px solid #dee2e6;
+        display: inline-block;
+    }
+</style>
+
+<div class="container mt-4">
+    @* ENCABEZADO OFICIAL *@
+    <div class="manifest-header bg-white p-4 shadow-sm rounded-top">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h6 class="text-muted fw-bold mb-1">REPORTE OFICIAL DE OPERACIONES</h6>
+                <h1 class="text-primary fw-bold mb-0">VUELO @Model.CodigoVuelo</h1>
+                <p class="lead mb-0">@Model.Origen <i class="fas fa-arrow-right mx-2"></i> @Model.Destino</p>
+                <small class="text-muted d-block mt-2">
+                    <i class="fas fa-plane"></i> Aeronave: @(Model.Avion?.Modelo ?? "Sin Asignar") - @(Model.Avion?.Matricula ?? "N/A")
+                </small>
+            </div>
+            <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                <div class="d-inline-block text-start me-4">
+                    <small class="text-muted d-block">FECHA DE SALIDA</small>
+                    <span class="fw-bold fs-5">@Model.FechaSalida.ToString("dd MMM yyyy")</span>
+                </div>
+                <div class="d-inline-block text-start">
+                    <small class="text-muted d-block">HORA PROGRAMADA</small>
+                    <span class="fw-bold fs-5 text-success">@Model.FechaSalida.ToString("HH:mm")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* RESUMEN DE CARGA *@
+    <div class="row g-0 bg-light border-start border-end p-3 text-center">
+        <div class="col-4 border-end">
+            <small class="d-block text-muted text-uppercase fw-bold">Capacidad</small>
+            <span class="fw-bold">@capacidadTotal Asientos</span>
+        </div>
+        <div class="col-4 border-end">
+            <small class="d-block text-muted text-uppercase fw-bold">Pasajeros</small>
+            <span class="fw-bold">@totalPasajeros</span>
+        </div>
+        <div class="col-4">
+            <small class="d-block text-muted text-uppercase fw-bold">Ocupación</small>
+            <span class="fw-bold">@ocupacion%</span>
+        </div>
+    </div>
+
+    @* LISTADO DE PASAJEROS *@
+    <div class="card border-0 shadow-sm rounded-0 rounded-bottom overflow-hidden">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-dark text-white">
+                <tr>
+                    <th class="ps-4" style="width: 100px;">ASIENTO</th>
+                    <th>NOMBRE DEL PASAJERO</th>
+                    <th>DOCUMENTO / ID</th>
+                    <th>ESTADO PAGO</th>
+                    <th class="text-center">BOARDING</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Ventas == null || !Model.Ventas.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-5">
+                            <i class="fas fa-users-slash fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">No se registran pasajeros para este vuelo.</h4>
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var p in Model.Ventas.OrderBy(v => v.NumeroAsiento))
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <span class="badge bg-primary fs-6 px-3">@p.NumeroAsiento</span>
+                            </td>
+                            <td class="fw-bold">@p.PasajeroNombre.ToUpper()</td>
+                            <td class="text-muted">@p.PasajeroDocumento</td>
+                            <td>
+                                <span class="text-success small fw-bold">
+                                    <i class="fas fa-check-circle me-1"></i> LIQUIDADO
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <div class="check-box-cell"></div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @* AREA DE FIRMAS *@
+    <div class="row mt-5 pt-4 text-center">
+        <div class="col-4">
+            <div class="border-top pt-2 mx-3">
+                <small class="d-block text-muted">AGENTE DE PUERTA</small>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="border-top pt-2 mx-3">
+                <small class="d-block text-muted">DESPACHADOR DE VUELO</small>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="border-top pt-2 mx-3">
+                <small class="d-block text-muted">CAPITÁN / COMANDANTE</small>
+            </div>
+        </div>
+    </div>
+
+    @* BOTONES *@
+    <div class="mt-5 mb-5 d-print-none text-end">
+        <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4 me-2">
+            <i class="fas fa-arrow-left me-2"></i>Regresar al Panel
+        </a>
+        <button onclick="window.print()" class="btn btn-primary rounded-pill px-4 shadow">
+            <i class="fas fa-print me-2"></i>Generar Documento
+        </button>
+    </div>
+</div>

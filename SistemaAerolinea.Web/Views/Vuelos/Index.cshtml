@@ -1,0 +1,127 @@
+﻿@model IEnumerable<Aerolinea.Core.Models.Vuelo>
+
+@{
+    ViewData["Title"] = "Gestión de Vuelos";
+}
+
+<div class="container mt-4">
+    @* Encabezado con Botón de Creación *@
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-primary fw-bold"><i class="fas fa-plane-slanted me-2"></i>Panel de Vuelos</h2>
+            <p class="text-muted small mb-0">Centro de control para la programación y manifiestos de vuelo.</p>
+        </div>
+        <div class="text-end">
+            <span class="badge bg-danger-subtle text-danger border border-danger mb-2 d-block">ZONA ADMINISTRATIVA</span>
+            @* Botón para ir a la vista de creación *@
+            <a asp-action="CrearVuelo" class="btn btn-success shadow-sm rounded-pill">
+                <i class="fas fa-plus-circle me-1"></i> Programar Nuevo Vuelo
+            </a>
+        </div>
+    </div>
+
+    @* Tabla de Vuelos *@
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light text-secondary">
+                        <tr>
+                            <th class="ps-4">Código</th>
+                            <th>Ruta</th>
+                            <th>Fecha Salida</th>
+                            <th class="text-center">Estado de Ocupación</th>
+                            <th class="text-center pe-4">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            // ✅ CÁLCULO DINÁMICO (Corrección Crítica)
+                            int capacidad = item.Avion?.CapacidadPasajeros ?? 0;
+                            int ocupados = item.Ventas?.Count ?? 0;
+                            int disponibles = capacidad - ocupados;
+
+                            // Calculamos porcentaje de ocupación (para la barra de progreso)
+                            int porcentajeOcupacion = (capacidad > 0) ? (int)((double)ocupados / capacidad * 100) : 0;
+
+                            <tr>
+                                <td class="ps-4">
+                                    <span class="fw-bold text-primary">@item.CodigoVuelo</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <span class="fw-bold">@item.Origen</span>
+                                        <i class="fas fa-arrow-right mx-2 text-muted small"></i>
+                                        <span class="fw-bold">@item.Destino</span>
+                                    </div>
+                                    <small class="text-muted">Aeronave: @(item.Avion?.Modelo ?? "Sin Asignar")</small>
+                                </td>
+                                <td>
+                                    <div class="fw-bold">@item.FechaSalida.ToString("dd MMM, yyyy")</div>
+                                    <small class="text-muted">@item.FechaSalida.ToString("hh:mm tt")</small>
+                                </td>
+                                <td class="text-center">
+                                    @if (disponibles <= 0)
+                                    {
+                                        <span class="badge bg-danger rounded-pill px-3">
+                                            <i class="fas fa-ban me-1"></i> VUELO LLENO
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <div class="d-inline-block w-75">
+                                            <div class="progress" style="height: 6px;">
+                                                @* La barra muestra qué tan LLENO está *@
+                                                <div class="progress-bar @(porcentajeOcupacion > 80 ? "bg-warning" : "bg-success")"
+                                                     role="progressbar" style="width: @porcentajeOcupacion%"
+                                                     aria-valuenow="@porcentajeOcupacion" aria-valuemin="0" aria-valuemax="100"></div>
+                                            </div>
+                                            <small class="text-muted mt-1 d-block">
+                                                @disponibles libres de @capacidad
+                                            </small>
+                                        </div>
+                                    }
+                                </td>
+                                <td class="text-center pe-4">
+                                    <div class="btn-group shadow-sm">
+                                        @* Apunta a Manifiesto *@
+                                        <a asp-action="Manifiesto" asp-route-id="@item.Id" class="btn btn-sm btn-info text-white" title="Ver Lista de Pasajeros">
+                                            <i class="fas fa-clipboard-list"></i>
+                                        </a>
+                                        @* Apunta a Editar *@
+                                        @* NOTA: Asegúrate de tener la vista Editar corregida también *@
+                                        <a asp-action="Editar" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning" title="Editar Vuelo">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-danger-subtle {
+        background-color: #f8d7da;
+    }
+
+    .table thead th {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border-bottom: 2px solid #eee;
+    }
+
+    .table tbody tr {
+        transition: 0.2s;
+    }
+
+        .table tbody tr:hover {
+            background-color: #f8faff;
+        }
+</style>

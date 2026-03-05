@@ -1,0 +1,116 @@
+﻿@model Aerolinea.Core.Models.Venta
+
+@{
+    ViewData["Title"] = "Comprobante de Venta";
+    // Calculamos los impuestos si no los tienes en una propiedad aparte (ej. 18% ITBIS)
+    decimal impuestosCalculados = Model.MontoTotal * 0.18m;
+    decimal tarifaBase = Model.MontoTotal - impuestosCalculados;
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg border-0">
+                @* Encabezado con branding de INTEC *@
+                <div class="card-header bg-primary text-white text-center py-4">
+                    <h3 class="mb-0"><i class="fas fa-ticket-alt me-2"></i>Pasaje Electrónico</h3>
+                    <small>Aerolínea INTEC - Miguel Ventura (1117527)</small>
+                </div>
+
+                <div class="card-body p-5">
+                    <div class="row mb-4">
+                        <div class="col-sm-6">
+                            <h6 class="text-muted text-uppercase small">Código de Ticket</h6>
+                            @* Cambiado a CodigoTicket para coincidir con el modelo *@
+                            <h4 class="text-primary fw-bold">@Model.CodigoTicket.ToString().Substring(0, 8).ToUpper()</h4>
+                        </div>
+                        <div class="col-sm-6 text-sm-end">
+                            <h6 class="text-muted text-uppercase small">Fecha de Emisión</h6>
+                            <p class="fw-bold">@Model.FechaVenta.ToString("dd MMM yyyy, hh:mm tt")</p>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="row mb-4">
+                        <div class="col-sm-6">
+                            <h6 class="text-muted text-uppercase small">Pasajero</h6>
+                            <p class="fs-5 mb-0">@Model.PasajeroNombre</p>
+                            <small class="text-muted">Doc: @Model.PasajeroDocumento</small>
+                        </div>
+                        <div class="col-sm-6 text-sm-end">
+                            <h6 class="text-muted text-uppercase small">Vuelo / Asiento</h6>
+                            <p class="fs-5 mb-0">@Model.InfoVuelo?.CodigoVuelo</p>
+                            <span class="badge bg-primary">Asiento: @Model.NumeroAsiento</span>
+                        </div>
+                    </div>
+
+                    @* Diagrama de Ruta *@
+                    <div class="bg-light p-4 rounded-3 mb-4 d-flex justify-content-between align-items-center">
+                        <div class="text-center">
+                            <h3 class="mb-0 fw-bold">@Model.InfoVuelo?.Origen.Split('-')[0].Trim()</h3>
+                            <small class="text-muted">Origen</small>
+                        </div>
+                        <div class="flex-grow-1 text-center border-bottom border-primary border-2 mx-3 position-relative" style="height: 12px;">
+                            <i class="fas fa-plane position-absolute" style="top: 0; left: 50%; transform: translateX(-50%); color: #007bff;"></i>
+                        </div>
+                        <div class="text-center">
+                            <h3 class="mb-0 fw-bold">@Model.InfoVuelo?.Destino.Split('-')[0].Trim()</h3>
+                            <small class="text-muted">Destino</small>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4 text-center">
+                        <div class="col-6 border-end">
+                            <h6 class="text-muted text-uppercase small">Salida</h6>
+                            <p class="fw-bold mb-0">@Model.InfoVuelo?.FechaSalida.ToString("dd/MM/yyyy")</p>
+                            <p class="text-primary">@Model.InfoVuelo?.FechaSalida.ToString("hh:mm tt")</p>
+                        </div>
+                        <div class="col-6">
+                            <h6 class="text-muted text-uppercase small">Llegada Est.</h6>
+                            <p class="fw-bold mb-0">@Model.InfoVuelo?.FechaLlegada.ToString("dd/MM/yyyy")</p>
+                            <p class="text-primary">@Model.InfoVuelo?.FechaLlegada.ToString("hh:mm tt")</p>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    @* Desglose de Precios *@
+                    <div class="row">
+                        <div class="col-sm-6 offset-sm-6">
+                            <table class="table table-sm table-borderless text-end">
+                                <tr>
+                                    <td class="text-muted">Tarifa Base:</td>
+                                    <td class="fw-bold">$@tarifaBase.ToString("N2")</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Impuestos (18%):</td>
+                                    <td class="fw-bold">$@impuestosCalculados.ToString("N2")</td>
+                                </tr>
+                                <tr class="border-top">
+                                    <td class="fs-5 fw-bold">TOTAL:</td>
+                                    <td class="fs-5 fw-bold text-success">$@Model.MontoTotal.ToString("N2")</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-white py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <button onclick="window.print()" class="btn btn-outline-dark btn-sm">
+                            <i class="fas fa-print me-2"></i>Imprimir Comprobante
+                        </button>
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-link btn-sm text-decoration-none">
+                            Volver al Inicio <i class="fas fa-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-center mt-4 text-muted small">
+                <i class="fas fa-info-circle me-1"></i> Por favor, presente este comprobante y su documento de identidad en el mostrador del aeropuerto.
+            </p>
+        </div>
+    </div>
+</div>

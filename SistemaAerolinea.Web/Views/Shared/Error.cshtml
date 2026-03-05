@@ -1,0 +1,67 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error en el Vuelo";
+}
+
+<div class="container mt-5 text-center">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            @* Icono temático *@
+            <div class="display-1 text-danger mb-4">
+                <i class="fas fa-plane-arrival"></i>
+            </div>
+
+            <h1 class="fw-bold">Aterrizaje Inesperado</h1>
+            <p class="lead text-muted">Lo sentimos, ha ocurrido un error técnico mientras procesábamos tu solicitud.</p>
+
+            <div class="card border-0 shadow-sm my-4 bg-light">
+                <div class="card-body">
+                    <p class="mb-2">Nuestro equipo técnico ha sido notificado.</p>
+
+                    @if (Model.ShowRequestId)
+                    {
+                        <div class="alert alert-secondary d-inline-block">
+                            <small class="fw-bold">Código de Rastreo (Request ID):</small>
+                            <br />
+                            <code class="text-primary">@Model.RequestId</code>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+                <a href="/" class="btn btn-primary btn-lg px-4 gap-3 rounded-pill">
+                    <i class="fas fa-home me-2"></i>Volver al Inicio
+                </a>
+                <button onclick="location.reload()" class="btn btn-outline-secondary btn-lg px-4 rounded-pill">
+                    <i class="fas fa-sync-alt me-2"></i>Reintentar
+                </button>
+            </div>
+
+            @* Sección para desarrollador (solo visible en modo Desarrollo) *@
+            <div class="mt-5 pt-5 border-top">
+                <div class="accordion" id="accordionDeveloper">
+                    <div class="accordion-item border-0">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed bg-transparent text-muted small" type="button" data-bs-toggle="collapse" data-bs-target="#collapseDev">
+                                <i class="fas fa-code me-2"></i> Información para el Desarrollador
+                            </button>
+                        </h2>
+                        <div id="collapseDev" class="accordion-collapse collapse" data-bs-parent="#accordionDeveloper">
+                            <div class="accordion-body text-start small">
+                                <p>
+                                    <strong>Modo Desarrollo:</strong> Al estar en desarrollo, puedes ver detalles específicos.
+                                    No olvides desactivar esto en el servidor de <strong>Somee</strong> para no exponer datos sensibles.
+                                </p>
+                                <ul>
+                                    <li>Verifica la conexión con la <strong>API de Somee</strong>.</li>
+                                    <li>Revisa que el <strong>ApiService</strong> esté recibiendo el JSON correctamente.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

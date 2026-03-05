@@ -1,0 +1,163 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Aerolínea INTEC</title>
+
+    @* CSS Base - Bootstrap y Icons *@
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <style>
+        .navbar-brand i {
+            color: #ffc107;
+        }
+
+        .nav-link:hover {
+            border-bottom: 2px solid #ffc107;
+        }
+
+        .alert-fixed {
+            position: relative;
+            z-index: 1050;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-primary border-bottom shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-airplane-engines-fill"></i> AEROLÍNEA INTEC
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link text-white" asp-controller="Home" asp-action="Index"><i class="bi bi-house-door"></i> Inicio</a>
+                        </li>
+
+                        @* ✅ NUEVO: Enlace "Mis Vuelos" para clientes autenticados *@
+                        @if (User.Identity?.IsAuthenticated == true && !User.IsInRole("ADMIN"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-white" asp-controller="Home" asp-action="MisVuelos">
+                                    <i class="fas fa-suitcase-rolling"></i> Mis Vuelos
+                                </a>
+                            </li>
+                        }
+
+                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("ADMIN"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-warning fw-bold" asp-controller="Admin" asp-action="Index">
+                                    <i class="bi bi-shield-lock"></i> PANEL ADMIN
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white" asp-controller="Admin" asp-action="GestionarFlota">
+                                    <i class="bi bi-airplane"></i> Flota
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white" asp-controller="Tripulacion" asp-action="Index">
+                                    <i class="fas fa-users-cog"></i> Tripulación
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white" asp-controller="Admin" asp-action="Ventas">
+                                    <i class="bi bi-graph-up-arrow"></i> Ventas
+                                </a>
+                            </li>
+                        }
+                    </ul>
+
+                    @* Autenticación de Usuario *@
+                    <ul class="navbar-nav">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-white fw-bold" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                    <i class="bi bi-person-badge"></i> @User.Identity.Name
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                                    @* ✅ NUEVO: Opción "Mis Vuelos" en el dropdown *@
+                                    @if (!User.IsInRole("ADMIN"))
+                                    {
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Home" asp-action="MisVuelos">
+                                                <i class="fas fa-suitcase-rolling me-2 text-primary"></i> Mis Vuelos
+                                            </a>
+                                        </li>
+                                        <li><hr class="dropdown-divider"></li>
+                                    }
+                                    <li>
+                                        <form method="post" asp-controller="Account" asp-action="Logout" style="display:inline;">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="dropdown-item" style="background: none; border: none; cursor: pointer;">
+                                                <i class="bi bi-box-arrow-right text-danger"></i> Cerrar Sesión
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link btn btn-outline-light btn-sm px-3" asp-controller="Account" asp-action="Login">Ingresar</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        @* Bloque de Mensajes Dinámicos *@
+        <div class="row alert-fixed">
+            <div class="col-12">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show shadow border-0 border-start border-4 border-success">
+                        <i class="bi bi-check-all me-2"></i> @TempData["Success"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show shadow border-0 border-start border-4 border-danger">
+                        <i class="bi bi-bug me-2"></i> <strong>Error Operativo:</strong> @TempData["Error"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted bg-white mt-5">
+        <div class="container text-center py-3">
+            <small>&copy; 2026 - <strong>Sistema de Gestión de Vuelos</strong> - Ingeniería de Software INTEC</small><br />
+            <span class="badge bg-light text-dark border mt-1">Proyecto Desarrollo III</span>
+        </div>
+    </footer>
+
+    @* Scripts *@
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

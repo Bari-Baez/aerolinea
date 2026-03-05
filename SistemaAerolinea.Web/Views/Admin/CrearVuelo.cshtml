@@ -1,0 +1,181 @@
+﻿
+@using Aerolinea.Core.Models
+@model Vuelo
+
+@{
+    ViewData["Title"] = "Programar Vuelo";
+}
+
+<div class="container mt-4" style="max-width: 800px;">
+    <div class="d-flex align-items-center mb-4">
+        <a asp-action="Index" class="btn btn-outline-secondary me-3">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <h2 class="mb-0">✈️ Programar Nuevo Vuelo</h2>
+    </div>
+
+    @* ✅ CORRECCIÓN: Form ahora apunta a VuelosController *@
+    <form asp-action="CrearVuelo" asp-controller="Vuelos" method="post" class="card p-4 shadow border-0">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <h5 class="text-primary mb-3"><i class="fas fa-route"></i> Datos del Itinerario</h5>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Código de Vuelo</label>
+            <input asp-for="CodigoVuelo" class="form-control" placeholder="Ej: DO-505" required />
+            <span asp-validation-for="CodigoVuelo" class="text-danger"></span>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Origen</label>
+                <select asp-for="Origen" id="cboOrigen" class="form-select" asp-items="ViewBag.ListaLugares" required>
+                    <option value="">-- Seleccione Origen --</option>
+                </select>
+                <span asp-validation-for="Origen" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Destino</label>
+                <select asp-for="Destino" id="cboDestino" class="form-select" asp-items="ViewBag.ListaLugares" required>
+                    <option value="">-- Seleccione Destino --</option>
+                </select>
+                <span asp-validation-for="Destino" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Fecha Salida</label>
+                <input asp-for="FechaSalida" type="datetime-local" class="form-control" required
+                       value="@(Model?.FechaSalida.ToString("yyyy-MM-ddTHH:mm") ?? DateTime.Now.ToString("yyyy-MM-ddTHH:mm"))" />
+                <span asp-validation-for="FechaSalida" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Fecha Llegada</label>
+                <input asp-for="FechaLlegada" type="datetime-local" class="form-control" required
+                       value="@(Model?.FechaLlegada.ToString("yyyy-MM-ddTHH:mm") ?? DateTime.Now.AddHours(2).ToString("yyyy-MM-ddTHH:mm"))" />
+                <span asp-validation-for="FechaLlegada" class="text-danger"></span>
+            </div>
+        </div>
+
+        <hr class="my-3" />
+
+        <h5 class="text-primary mb-3"><i class="fas fa-plane"></i> Aeronave y Capacidad</h5>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Asignar Avión</label>
+            <select asp-for="AvionId" id="cboAvion" class="form-select" asp-items="ViewBag.Aviones" required>
+                <option value="">-- Seleccione un Avión --</option>
+            </select>
+            <span asp-validation-for="AvionId" class="text-danger"></span>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Precio Base (RD$)</label>
+                <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    <input asp-for="Precio" type="number" step="0.01" class="form-control" required />
+                </div>
+                <small class="text-muted">El sistema sumará el 18% de ITBIS automáticamente.</small>
+                <span asp-validation-for="Precio" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Capacidad Total</label>
+                @* ✅ CORRECCIÓN CRÍTICA: Sin asp-for porque AsientosTotales ya NO existe *@
+                <input type="text" id="txtAsientos" class="form-control bg-light" readonly placeholder="Seleccione avión..." />
+                <small class="text-muted">Se sincroniza con la capacidad del avión.</small>
+            </div>
+        </div>
+
+        <hr class="my-4" />
+
+        <h5 class="text-primary mb-3"><i class="fas fa-users-cog"></i> Asignación de Tripulación</h5>
+
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label class="form-label fw-bold">Piloto</label>
+                <select asp-for="PilotoId" class="form-select" asp-items="ViewBag.Pilotos" required>
+                    <option value="">-- Seleccionar --</option>
+                </select>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label class="form-label fw-bold">Tripulante 1</label>
+                <select asp-for="Tripulante1Id" id="Tripulante1Id" class="form-select" asp-items="ViewBag.Tripulantes" required>
+                    <option value="">-- Seleccionar --</option>
+                </select>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label class="form-label fw-bold">Tripulante 2</label>
+                <select asp-for="Tripulante2Id" id="Tripulante2Id" class="form-select" asp-items="ViewBag.Tripulantes2" required>
+                    <option value="">-- Seleccionar --</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="d-grid gap-2 mt-4">
+            <button type="submit" class="btn btn-success btn-lg fw-bold shadow-sm">
+                <i class="fas fa-save me-2"></i> Guardar Vuelo
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const trip1 = document.getElementById("Tripulante1Id");
+            const trip2 = document.getElementById("Tripulante2Id");
+            const cboOrigen = document.getElementById("cboOrigen");
+            const cboDestino = document.getElementById("cboDestino");
+            const cboAvion = document.getElementById("cboAvion");
+            const txtAsientos = document.getElementById("txtAsientos");
+
+            // 1. Validación de Tripulantes Duplicados
+            function validarDuplicados() {
+                if (trip1.value && trip2.value && trip1.value === trip2.value) {
+                    alert("⚠️ Error: No puedes asignar a la misma persona en ambos puestos de tripulación.");
+                    this.value = "";
+                }
+            }
+
+            // 2. Validación de Ruta (Origen != Destino)
+            function validarRuta() {
+                if (cboOrigen.value && cboDestino.value && cboOrigen.value === cboDestino.value) {
+                    alert("⚠️ Error: El origen y el destino no pueden ser el mismo lugar.");
+                    cboDestino.value = "";
+                }
+            }
+
+            trip1.addEventListener("change", validarDuplicados);
+            trip2.addEventListener("change", validarDuplicados);
+            cboOrigen.addEventListener("change", validarRuta);
+            cboDestino.addEventListener("change", validarRuta);
+
+            // 3. Auto-rellenado de capacidad del avión (Solo visual)
+            cboAvion.addEventListener("change", function() {
+                if(this.selectedIndex > 0) {
+                    const texto = this.options[this.selectedIndex].text;
+                    // El texto viene como: "Aerolínea - Modelo (Matrícula) | Cap: 150"
+                    if(texto.includes("Cap:")) {
+                        const capacidad = texto.split("Cap:")[1].trim();
+                        txtAsientos.value = capacidad;
+
+                        // Efecto visual
+                        txtAsientos.classList.add("is-valid");
+                        setTimeout(() => txtAsientos.classList.remove("is-valid"), 500);
+                    }
+                } else {
+                    txtAsientos.value = "";
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,140 @@
+﻿@using Aerolinea.Core.Models
+@model IEnumerable<Avion>
+
+@{
+    ViewData["Title"] = "Gestión de Flota";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary"><i class="bi bi-airplane-engines"></i> Gestión de Flota y Aerolíneas</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary">Volver al Panel</a>
+    </div>
+
+    @* Mensajes de Éxito/Error *@
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <i class="bi bi-check-circle me-2"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row mb-5">
+        <div class="col-md-5 mb-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-building"></i> Registrar Aerolínea</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="GuardarAerolinea" method="post">
+                        @Html.AntiForgeryToken()
+                        
+                        <label class="form-label fw-bold">Nombre de la Empresa</label>
+                        <div class="input-group">
+                            <input type="text" name="nombreAerolinea" class="form-control" placeholder="Ej: Arajet, Iberia, Delta" required />
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-plus-lg"></i> Guardar
+                            </button>
+                        </div>
+                        <small class="text-muted">Esto permitirá asignar aviones a esta marca.</small>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-7 mb-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-plus-circle"></i> Agregar Nueva Aeronave</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="GuardarAvion" method="post">
+                        @Html.AntiForgeryToken()
+                        
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Seleccionar Aerolínea Dueña</label>
+                                <select name="AerolineaId" class="form-select" asp-items="ViewBag.Aerolineas" required>
+                                    <option value="">-- Seleccionar --</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Modelo</label>
+                                <input type="text" name="Modelo" class="form-control" placeholder="Boeing 737" required />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Matrícula</label>
+                                <input type="text" name="Matricula" class="form-control" placeholder="HI-1024" required />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Capacidad</label>
+                                <input type="number" name="CapacidadPasajeros" class="form-control" placeholder="150" required />
+                            </div>
+                            <div class="col-12 text-end">
+                                <button type="submit" class="btn btn-success w-100 fw-bold">
+                                    <i class="bi bi-save"></i> Registrar Avión en Flota
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-header bg-dark text-white">
+            <h4 class="mb-0"><i class="bi bi-list-check"></i> Inventario de Aeronaves Actuales</h4>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0">
+                    <thead class="table-secondary">
+                        <tr>
+                            <th>Aerolínea</th>
+                            <th>Modelo de Aeronave</th>
+                            <th>Matrícula</th>
+                            <th class="text-center">Capacidad Máxima</th>
+                            <th class="text-center">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="fw-bold text-primary">
+                                        <i class="bi bi-patch-check-fill"></i> @(item.Aerolinea?.Nombre ?? "No Asignada")
+                                    </td>
+                                    <td>@item.Modelo</td>
+                                    <td><span class="badge bg-light text-dark border">@item.Matricula</span></td>
+                                    <td class="text-center">@item.CapacidadPasajeros Pasajeros</td>
+                                    <td class="text-center">
+                                        <span class="badge bg-success">Operativo</span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">
+                                    <i class="bi bi-inbox"></i> No hay aviones registrados en la flota todavía.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

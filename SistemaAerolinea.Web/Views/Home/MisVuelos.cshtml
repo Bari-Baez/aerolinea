@@ -1,0 +1,100 @@
+﻿@model List<Aerolinea.Core.Models.Venta>
+
+@{
+    ViewData["Title"] = "Mis Viajes";
+}
+
+<div class="container mt-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold text-primary">
+            <i class="fas fa-suitcase-rolling me-2"></i> Mis Viajes
+        </h2>
+        <p class="text-muted">Historial de todas tus reservas y boletos</p>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="fas fa-plane-slash fa-4x text-muted mb-3"></i>
+            <h4 class="text-muted">No tienes viajes registrados</h4>
+            <p class="text-muted">Explora nuestros destinos y reserva tu próximo vuelo</p>
+            <a asp-action="Index" class="btn btn-primary rounded-pill px-4 mt-3">
+                <i class="fas fa-search me-2"></i>Buscar Vuelos
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var venta in Model)
+            {
+                <div class="col-md-6">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-header bg-primary text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fw-bold">@venta.InfoVuelo?.CodigoVuelo</span>
+                                <span class="badge bg-success">@venta.EstadoPago</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <h5 class="mb-0 fw-bold">@venta.InfoVuelo?.Origen.Split('-')[0].Trim()</h5>
+                                    <small class="text-muted">@venta.InfoVuelo?.FechaSalida.ToString("dd MMM yyyy")</small>
+                                </div>
+                                <i class="fas fa-plane fa-2x text-primary"></i>
+                                <div class="text-end">
+                                    <h5 class="mb-0 fw-bold">@venta.InfoVuelo?.Destino.Split('-')[0].Trim()</h5>
+                                    <small class="text-muted">@venta.InfoVuelo?.FechaLlegada.ToString("dd MMM yyyy")</small>
+                                </div>
+                            </div>
+
+                            <hr />
+
+                            <div class="row text-center">
+                                <div class="col-4">
+                                    <small class="text-muted d-block">ASIENTO</small>
+                                    <strong class="text-primary">@venta.NumeroAsiento</strong>
+                                </div>
+                                <div class="col-4">
+                                    <small class="text-muted d-block">PASAJERO</small>
+                                    <strong>@venta.PasajeroNombre</strong>
+                                </div>
+                                <div class="col-4">
+                                    <small class="text-muted d-block">PRECIO</small>
+                                    <strong class="text-success">$@venta.MontoTotal.ToString("N2")</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-white border-0 d-flex gap-2">
+                            <a asp-action="MiTicket" asp-route-id="@venta.CodigoReserva" class="btn btn-primary flex-fill">
+                                <i class="fas fa-ticket-alt me-2"></i>Ver Ticket
+                            </a>
+                            <button onclick="window.print()" class="btn btn-outline-secondary">
+                                <i class="fas fa-print"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <div class="text-center mt-5">
+        <a asp-action="Index" class="btn btn-outline-primary rounded-pill px-4">
+            <i class="fas fa-search me-2"></i>Buscar más vuelos
+        </a>
+    </div>
+</div>
+
+<style>
+    .bg-success-soft {
+        background-color: #e8f5e9;
+    }
+
+    .card-hover:hover {
+        transform: translateY(-3px);
+        transition: all 0.3s ease;
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important;
+    }
+</style>

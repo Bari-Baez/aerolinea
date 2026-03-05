@@ -1,0 +1,209 @@
+﻿@model Aerolinea.Core.Models.Venta
+
+@{
+    ViewData["Title"] = "Pase de Abordar";
+    Layout = "_Layout";
+}
+
+<style>
+    body {
+        background-color: #f0f2f5;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .ticket-container {
+        max-width: 800px;
+        margin: 50px auto;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        overflow: hidden;
+        display: flex;
+        border: 1px solid #ddd;
+    }
+
+    .ticket-left {
+        background-color: #0d6efd;
+        color: white;
+        padding: 30px;
+        width: 15%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border-right: 2px dashed rgba(255,255,255,0.4);
+        writing-mode: vertical-rl;
+        text-orientation: mixed;
+        font-weight: bold;
+        letter-spacing: 5px;
+        font-size: 1.2rem;
+    }
+
+    .ticket-right {
+        padding: 40px;
+        width: 85%;
+        position: relative;
+    }
+
+    .airport-code {
+        font-size: 2.8rem;
+        font-weight: 800;
+        color: #212529;
+        line-height: 1;
+    }
+
+    .city-name {
+        font-size: 1rem;
+        color: #6c757d;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .plane-icon {
+        font-size: 1.8rem;
+        color: #0d6efd;
+        margin: 0 25px;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 25px;
+        margin-top: 30px;
+    }
+
+    .info-label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        color: #adb5bd;
+        font-weight: bold;
+        letter-spacing: 1px;
+    }
+
+    .info-value {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #212529;
+    }
+
+    .seat-badge {
+        font-size: 2rem;
+        color: #0d6efd;
+        font-weight: 900;
+    }
+
+    .qr-code {
+        position: absolute;
+        bottom: 30px;
+        right: 40px;
+        width: 110px;
+        height: 110px;
+        border: 1px solid #eee;
+        padding: 5px;
+    }
+
+    @@media print {
+        .d-print-none {
+            display: none !important;
+        }
+
+        body {
+            background-color: white;
+            -webkit-print-color-adjust: exact;
+        }
+
+        .ticket-container {
+            box-shadow: none;
+            margin: 0;
+            width: 100%;
+        }
+
+        .ticket-left {
+            background-color: #0d6efd !important;
+            color: white !important;
+        }
+    }
+</style>
+
+
+
+<div class="container">
+    <div class="ticket-container">
+        <div class="ticket-left">
+            BOARDING PASS
+        </div>
+
+        <div class="ticket-right">
+            <div class="d-flex justify-content-between align-items-start mb-4">
+                <div>
+                    <span class="badge bg-success-subtle text-success border border-success mb-3 px-3">E-TICKET CONFIRMADO</span>
+                    <div class="d-flex align-items-center">
+                        <div>
+                            @* Tomamos las primeras 3 letras del Origen (ej: SDQ) *@
+                            <div class="airport-code">@Model.InfoVuelo?.Origen.Substring(0, 3).ToUpper()</div>
+                            <div class="city-name text-truncate" style="max-width: 120px;">@Model.InfoVuelo?.Origen</div>
+                        </div>
+
+                        <i class="fas fa-plane-departure plane-icon"></i>
+
+                        <div>
+                            @* Tomamos las primeras 3 letras del Destino (ej: JFK) *@
+                            <div class="airport-code">@Model.InfoVuelo?.Destino.Substring(0, 3).ToUpper()</div>
+                            <div class="city-name text-truncate" style="max-width: 120px;">@Model.InfoVuelo?.Destino</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <img src="https://intec.edu.do/assets/images/logo.png" alt="Logo" style="height: 40px; opacity: 0.6;">
+                    <div class="text-muted small mt-2">DOC: @Model.PasajeroDocumento</div>
+                </div>
+            </div>
+
+            <div class="info-grid">
+                <div>
+                    <div class="info-label">PASAJERO</div>
+                    <div class="info-value">@Model.PasajeroNombre</div>
+                </div>
+                <div>
+                    <div class="info-label">VUELO</div>
+                    <div class="info-value">@Model.InfoVuelo?.CodigoVuelo</div>
+                </div>
+                <div>
+                    <div class="info-label">FECHA / HORA</div>
+                    <div class="info-value">@Model.InfoVuelo?.FechaSalida.ToString("dd MMM | HH:mm")</div>
+                </div>
+                <div>
+                    <div class="info-label">PUERTA</div>
+                    <div class="info-value">A-12</div>
+                </div>
+                <div>
+                    <div class="info-label">CLASE</div>
+                    <div class="info-value">ECONOMY</div>
+                </div>
+                <div>
+                    <div class="info-label">ASIENTO</div>
+                    <div class="seat-badge">@Model.NumeroAsiento</div>
+                </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-top">
+                <p class="text-muted mb-0 small" style="max-width: 70%;">
+                    <strong>Ticket ID:</strong> @Model.CodigoTicket.ToString().ToUpper()<br />
+                    Presente este documento y su identificación oficial 45 minutos antes de la salida.
+                </p>
+            </div>
+
+            @* QR Code dinámico usando el CodigoTicket *@
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=@Model.CodigoTicket" class="qr-code" alt="QR Access" />
+        </div>
+    </div>
+
+    <div class="text-center mt-4 mb-5 d-print-none">
+        <a asp-action="MisVuelos" class="btn btn-outline-secondary rounded-pill px-4 me-2">
+            <i class="fas fa-arrow-left me-2"></i>Mis Viajes
+        </a>
+        <button onclick="window.print()" class="btn btn-primary rounded-pill px-4 shadow">
+            <i class="fas fa-print me-2"></i>Imprimir Pase
+        </button>
+    </div>
+</div>

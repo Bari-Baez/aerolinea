@@ -1,0 +1,93 @@
+﻿@model Aerolinea.Core.Models.Tripulacion
+
+@{
+    ViewData["Title"] = "Editar Tripulante";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5" style="max-width: 700px;">
+    <div class="card shadow-lg border-0 rounded-3">
+        @* Encabezado con estilo de edición *@
+        <div class="card-header bg-primary text-white py-3">
+            <h4 class="mb-0"><i class="fas fa-user-edit me-2"></i> Actualizar Perfil: @Model.Nombre</h4>
+        </div>
+
+        <div class="card-body p-4">
+            @* Cambiamos "Edit" por "Editar" para que coincida con la ruta del Controller *@
+            <form asp-action="Editar" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                @* 1. ID OCULTO *@
+                <input type="hidden" asp-for="Id" />
+
+                @* 2. CÓDIGO (Read-only con estilo bloqueado) *@
+                <div class="mb-3">
+                    <label asp-for="CodigoEmpleado" class="form-label fw-bold">Código de Identificación</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-muted"><i class="fas fa-lock"></i></span>
+                        <input asp-for="CodigoEmpleado" class="form-control bg-light" readonly />
+                    </div>
+                    <small class="text-muted">El código de empleado no puede ser modificado por seguridad.</small>
+                </div>
+
+                <div class="row">
+                    @* 3. NOMBRE *@
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Nombre" class="form-label fw-bold">Nombre Completo</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="fas fa-user"></i></span>
+                            <input asp-for="Nombre" class="form-control" placeholder="Nombre del tripulante" />
+                        </div>
+                        <span asp-validation-for="Nombre" class="text-danger small"></span>
+                    </div>
+
+                    @* 4. CARGO *@
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Cargo" class="form-label fw-bold">Cargo Operativo</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="fas fa-briefcase"></i></span>
+                            <select asp-for="Cargo" class="form-select">
+                                <option value="Piloto">👨‍✈️ Piloto</option>
+                                <option value="Copiloto">👨‍✈️ Copiloto</option>
+                                <option value="Sobrecargo">👔 Jefe de Cabina</option>
+                                <option value="Azafata">💁 Auxiliar de Vuelo</option>
+                            </select>
+                        </div>
+                        <span asp-validation-for="Cargo" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                @* 5. ESTADO *@
+                <div class="mb-4">
+                    <label asp-for="Estado" class="form-label fw-bold">Estado de Disponibilidad</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white"><i class="fas fa-toggle-on"></i></span>
+                        <select asp-for="Estado" class="form-select">
+                            <option value="true">🟢 Activo (Disponible para vuelos)</option>
+                            <option value="false">🔴 Inactivo (Fuera de servicio)</option>
+                        </select>
+                    </div>
+                    <span asp-validation-for="Estado" class="text-danger small"></span>
+                </div>
+
+                <hr class="my-4" />
+
+                @* BOTONES DE ACCIÓN *@
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a asp-action="Index" class="btn btn-outline-secondary px-4 rounded-pill">
+                        <i class="fas fa-times me-1"></i> Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-primary px-5 rounded-pill shadow-sm fw-bold">
+                        <i class="fas fa-save me-2"></i> Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

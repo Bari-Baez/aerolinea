@@ -1,0 +1,68 @@
+﻿@model Aerolinea.Core.Models.Tripulacion
+
+@{
+    ViewData["Title"] = "Eliminar Tripulante";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5" style="max-width: 700px;">
+    <div class="card shadow-lg border-0">
+        @* Encabezado de Advertencia *@
+        <div class="card-header bg-danger text-white py-3 text-center">
+            <h4 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i> Confirmar Eliminación</h4>
+        </div>
+
+        <div class="card-body p-4">
+            <div class="text-center mb-4">
+                <p class="lead">¿Estás seguro de que deseas eliminar permanentemente a este miembro de la tripulación?</p>
+                <p class="text-muted small">Esta acción no se puede deshacer y el empleado dejará de aparecer en la programación de vuelos.</p>
+            </div>
+
+            <div class="bg-light rounded-3 p-4 border mb-4">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 text-secondary text-uppercase small">Código de Empleado</dt>
+                    <dd class="col-sm-8 fw-bold">@Model.CodigoEmpleado</dd>
+
+                    <dt class="col-sm-4 text-secondary text-uppercase small">Nombre Completo</dt>
+                    <dd class="col-sm-8">@Model.Nombre</dd>
+
+                    <dt class="col-sm-4 text-secondary text-uppercase small">Cargo / Rol</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge bg-info text-dark">@Model.Cargo</span>
+                    </dd>
+
+                    <dt class="col-sm-4 text-secondary text-uppercase small">Estado Actual</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.Estado)
+                        {
+                            <span class="badge bg-success">Activo</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Inactivo</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+
+            @* Formulario de Acción *@
+            @* Asegúrate de que el nombre de la acción coincida con tu Controller (Eliminar o Delete) *@
+            <form asp-controller="Tripulacion" asp-action="Eliminar" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-danger btn-lg shadow-sm">
+                        <i class="fas fa-user-times me-2"></i> Confirmar y Eliminar
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i> Cancelar y Volver
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <div class="card-footer bg-white text-center py-3">
+            <small class="text-muted">Sistema de Gestión Aerolínea INTEC</small>
+        </div>
+    </div>
+</div>

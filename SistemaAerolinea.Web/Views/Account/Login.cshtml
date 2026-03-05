@@ -1,0 +1,50 @@
+﻿@{
+    ViewData["Title"] = "Iniciar Sesión";
+}
+
+<div class="row justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="col-md-5 col-lg-4">
+        <div class="card shadow-lg border-0 rounded-lg">
+            <div class="card-header bg-primary text-white text-center py-3">
+                <h3 class="fw-bold my-1"><i class="fas fa-user-astronaut me-2"></i>Bienvenido</h3>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" action="@Url.Action("Login", "Account")">
+                    @Html.AntiForgeryToken()
+                    
+                    <div class="form-floating mb-3">
+                        <input type="email" name="email" class="form-control" id="floatingInput" placeholder="name@example.com" required>
+                        <label for="floatingInput"><i class="fas fa-envelope me-2 text-muted"></i>Email</label>
+                    </div>
+                    <div class="form-floating mb-3">
+                        <input type="password" name="password" class="form-control" id="floatingPassword" placeholder="Password" required>
+                        <label for="floatingPassword"><i class="fas fa-lock me-2 text-muted"></i>Contraseña</label>
+                    </div>
+
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        @foreach (var modelState in ViewData.ModelState.Values)
+                        {
+                            @foreach (var error in modelState.Errors)
+                            {
+                                <div class="alert alert-danger py-2 text-center" role="alert">
+                                    <i class="fas fa-exclamation-triangle me-1"></i> @error.ErrorMessage
+                                </div>
+                            }
+                        }
+                    }
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg shadow-sm">Ingresar <i class="fas fa-sign-in-alt ms-2"></i></button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer text-center py-3 bg-light border-0 rounded-bottom">
+                <div class="small">
+                    ¿No tienes cuenta? 
+                    <a href="@Url.Action("Registro", "Account")" class="text-primary fw-bold">Regístrate aquí</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

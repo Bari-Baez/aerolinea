@@ -1,0 +1,139 @@
+﻿@using Aerolinea.Core.Models
+@model Vuelo
+
+@{
+    ViewData["Title"] = "Editar Vuelo";
+}
+
+<div class="container mt-4" style="max-width: 800px;">
+    <div class="card shadow">
+        <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+            <h3 class="mb-0">✏️ Editar Vuelo: @Model.CodigoVuelo</h3>
+            <span class="badge bg-dark">ID: @Model.Id</span>
+        </div>
+        <div class="card-body">
+            @* Asegúrate que la acción apunta al método correcto (Editar en VuelosController) *@
+            <form asp-controller="Vuelos" asp-action="Editar" method="post">
+
+                @* Campos ocultos necesarios *@
+                <input type="hidden" asp-for="Id" />
+                @* ❌ ELIMINADO: asp-for="AsientosDisponibles" (Ya no existe) *@
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <h5 class="text-primary mb-3">Datos del Itinerario</h5>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Código de Vuelo</label>
+                        <input asp-for="CodigoVuelo" class="form-control" />
+                        <span asp-validation-for="CodigoVuelo" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Precio Ticket (RD$)</label>
+                        <input asp-for="Precio" type="number" step="0.01" class="form-control" />
+                        <span asp-validation-for="Precio" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Origen</label>
+                        <select asp-for="Origen" class="form-select" asp-items="ViewBag.ListaLugares">
+                            <option value="">-- Seleccionar --</option>
+                        </select>
+                        <span asp-validation-for="Origen" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Destino</label>
+                        <select asp-for="Destino" class="form-select" asp-items="ViewBag.ListaLugares">
+                            <option value="">-- Seleccionar --</option>
+                        </select>
+                        <span asp-validation-for="Destino" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Fecha Salida</label>
+                        <input asp-for="FechaSalida" type="datetime-local" class="form-control"
+                               value="@Model.FechaSalida.ToString("yyyy-MM-ddTHH:mm")" />
+                        <span asp-validation-for="FechaSalida" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Fecha Llegada</label>
+                        <input asp-for="FechaLlegada" type="datetime-local" class="form-control"
+                               value="@Model.FechaLlegada.ToString("yyyy-MM-ddTHH:mm")" />
+                        <span asp-validation-for="FechaLlegada" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+                <h5 class="text-primary mb-3">🛫 Aeronave y Personal</h5>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Avión Asignado</label>
+                    <select asp-for="AvionId" id="cboAvion" class="form-select" asp-items="ViewBag.Aviones">
+                        <option value="">-- Seleccionar Avión --</option>
+                    </select>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label fw-bold">Piloto</label>
+                        <select asp-for="PilotoId" class="form-select" asp-items="ViewBag.Pilotos">
+                            <option value="">-- Seleccionar --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label fw-bold">Tripulante 1</label>
+                        <select asp-for="Tripulante1Id" class="form-select" asp-items="ViewBag.Tripulantes">
+                            <option value="">-- Seleccionar --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label fw-bold">Tripulante 2</label>
+                        <select asp-for="Tripulante2Id" class="form-select" asp-items="ViewBag.Tripulantes2">
+                            <option value="">-- Seleccionar --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Capacidad del Avión</label>
+                    @* ✅ CORRECCIÓN: Este input es solo visual (sin asp-for) 
+                       porque AsientosTotales ya no existe en el modelo.
+                    *@
+                    <input type="text" id="txtAsientos" class="form-control bg-light" readonly
+                           value="@(Model.Avion?.CapacidadPasajeros ?? 0)" />
+                    <small class="text-muted">La capacidad se ajusta automáticamente al cambiar el avión.</small>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-warning btn-lg fw-bold">
+                        💾 Guardar Cambios
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        // Script para actualizar visualmente la capacidad al cambiar el combo
+        document.getElementById("cboAvion").addEventListener("change", function() {
+            const texto = this.options[this.selectedIndex].text;
+            if(texto.includes("Cap:")) {
+                // Extrae el número después de "Cap:"
+                const capacidad = texto.split("Cap:")[1].trim();
+                document.getElementById("txtAsientos").value = capacidad;
+            } else {
+                document.getElementById("txtAsientos").value = "0";
+            }
+        });
+    </script>
+}

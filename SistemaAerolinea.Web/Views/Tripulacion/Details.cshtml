@@ -1,0 +1,97 @@
+﻿@model Aerolinea.Core.Models.Tripulacion
+
+@{
+    ViewData["Title"] = "Detalles del Tripulante";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5" style="max-width: 800px;">
+    <div class="card shadow-sm border-0 rounded-3">
+        @* Encabezado con degradado y estilo de perfil *@
+        <div class="card-header bg-primary text-white py-4">
+            <div class="d-flex align-items-center">
+                <div class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 60px; height: 60px;">
+                    <i class="fas fa-user-tie fa-2x"></i>
+                </div>
+                <div>
+                    <h3 class="mb-0">@Model.Nombre</h3>
+                    <small class="opacity-75">ID de Empleado: @Model.CodigoEmpleado</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body p-4">
+            <h5 class="text-secondary border-bottom pb-2 mb-4">Información Operativa</h5>
+
+            <div class="row g-4">
+                @* Código de Empleado *@
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-id-badge fa-2x text-muted me-3"></i>
+                        <div>
+                            <p class="text-muted small mb-0 text-uppercase fw-bold">Código Interno</p>
+                            <span class="fs-5 fw-bold">@Model.CodigoEmpleado</span>
+                        </div>
+                    </div>
+                </div>
+
+                @* Cargo *@
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-briefcase fa-2x text-muted me-3"></i>
+                        <div>
+                            <p class="text-muted small mb-0 text-uppercase fw-bold">Cargo / Rol</p>
+                            <span class="badge bg-info text-dark fs-6">@Model.Cargo</span>
+                        </div>
+                    </div>
+                </div>
+
+                @* Estado *@
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-toggle-on fa-2x text-muted me-3"></i>
+                        <div>
+                            <p class="text-muted small mb-0 text-uppercase fw-bold">Estado en Sistema</p>
+                            @if (Model.Estado)
+                            {
+                                <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i> Activo</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger"><i class="fas fa-times-circle me-1"></i> Inactivo</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                @* Fecha de Consulta (Opcional - Estético) *@
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-calendar-check fa-2x text-muted me-3"></i>
+                        <div>
+                            <p class="text-muted small mb-0 text-uppercase fw-bold">Última Actualización</p>
+                            <span class="text-dark">@DateTime.Now.ToString("dd/MM/yyyy")</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* Pie de tarjeta con acciones *@
+        <div class="card-footer bg-light p-3">
+            <div class="d-flex justify-content-end gap-2">
+                <a asp-action="Index" class="btn btn-outline-secondary px-4 rounded-pill">
+                    <i class="fas fa-arrow-left me-2"></i>Regresar a la Lista
+                </a>
+                <a asp-action="Editar" asp-route-id="@Model?.Id" class="btn btn-warning px-4 rounded-pill fw-bold">
+                    <i class="fas fa-edit me-2"></i>Editar Información
+                </a>
+            </div>
+        </div>
+    </div>
+
+    @* Nota al pie sobre seguridad de datos *@
+    <p class="text-center mt-3 text-muted small">
+        <i class="fas fa-shield-alt me-1"></i> Acceso restringido a nivel administrativo - Aerolínea INTEC.
+    </p>
+</div>

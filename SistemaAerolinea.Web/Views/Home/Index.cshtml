@@ -1,0 +1,162 @@
+﻿@using Aerolinea.Core.Models
+@model List<Vuelo>
+
+@{
+    ViewData["Title"] = "Inicio";
+    string[] imagenes = { "photo-1436491865332-7a61a109cc05", "photo-1556388158-158ea5ccacbd", "photo-1524592714635-d77511a4834d", "photo-1569154941061-e231b4725ef1" };
+    Random rnd = new Random();
+}
+
+<style>
+    .card-hover:hover {
+        transform: translateY(-5px);
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.15) !important;
+    }
+
+    .header-hero {
+        border-radius: 0 0 2rem 2rem;
+    }
+</style>
+
+<div class="bg-white p-5 text-center header-hero shadow-sm mb-4"
+     style="background: linear-gradient(rgba(255,255,255,0.85), rgba(255,255,255,0.75)), url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1600&q=80'); background-size: cover; background-position: center;">
+
+    <h1 class="display-4 fw-bold text-primary">Explora el mundo con nosotros</h1>
+    <p class="lead text-muted"> Proyecto Aerolínea INTEC</p>
+
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show d-inline-block mt-3 shadow-sm" role="alert">
+            <i class="fas fa-check-circle me-2"></i> @TempData["Mensaje"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+</div>
+
+@* BUSCADOR FLOTANTE *@
+<div class="card shadow border-0 mb-5" style="margin-top: -60px; z-index: 10; position: relative; border-radius: 1rem;">
+    <div class="card-body p-4 bg-white rounded-4">
+        <form asp-action="Index" method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label fw-bold text-secondary small"><i class="fas fa-plane-departure me-1"></i> ORIGEN</label>
+                <select name="origen" class="form-select border-0 bg-light py-2" asp-items="ViewBag.ListaOrigenes">
+                    <option value="">¿Desde dónde?</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-bold text-secondary small"><i class="fas fa-plane-arrival me-1"></i> DESTINO</label>
+                <select name="destino" class="form-select border-0 bg-light py-2" asp-items="ViewBag.ListaDestinos">
+                    <option value="">¿A dónde vas?</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-bold text-secondary small"><i class="far fa-calendar-alt me-1"></i> CUÁNDO</label>
+                <input type="date" name="fecha" class="form-control border-0 bg-light py-2"
+                       min="@DateTime.Now.ToString("yyyy-MM-dd")"
+                       value="@ViewData["BusquedaFecha"]">
+            </div>
+
+            <div class="col-md-3">
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary fw-bold py-2 shadow-sm">
+                        <i class="fas fa-search me-2"></i> Buscar Vuelos
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="text-dark fw-bold">Ofertas de Vuelo</h3>
+    @if (Context.Request.Query.Count > 0)
+    {
+        <a asp-action="Index" class="btn btn-sm btn-link text-decoration-none">Ver todos los vuelos</a>
+    }
+</div>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-5">
+    @if (Model.Count == 0)
+    {
+        <div class="col-12">
+            <div class="text-center py-5 bg-light rounded-4 border-0">
+                <i class="fas fa-plane-slash fa-3x mb-3 text-muted"></i>
+                <h4 class="text-muted">No encontramos vuelos disponibles</h4>
+                <p>Prueba con otros destinos o fechas.</p>
+            </div>
+        </div>
+    }
+
+    @foreach (var vuelo in Model)
+    {
+        string imgId = imagenes[rnd.Next(imagenes.Length)];
+
+        // ✅ CÁLCULO DE DISPONIBILIDAD (Corrección Crítica)
+        int capacidad = vuelo.Avion?.CapacidadPasajeros ?? 0;
+        int ocupados = vuelo.Ventas?.Count ?? 0;
+        int disponibles = capacidad - ocupados;
+
+        <div class="col">
+            <div class="card h-100 shadow-sm border-0 card-hover overflow-hidden rounded-4">
+                <div class="position-relative">
+                    <img src="https://images.unsplash.com/@imgId?auto=format&fit=crop&w=600&h=300&q=80"
+                         class="card-img-top" alt="Destino @vuelo.Destino" style="height: 180px; object-fit: cover;">
+                    <div class="position-absolute top-0 end-0 m-3">
+                        <span class="badge bg-white text-primary shadow-sm px-3 py-2 rounded-pill fw-bold">
+                            @vuelo.CodigoVuelo
+                        </span>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h4 class="fw-bold mb-0">@vuelo.Destino</h4>
+                        <h5 class="text-success fw-bold mb-0">$@vuelo.Precio.ToString("N0")</h5>
+                    </div>
+
+                    <p class="text-muted small mb-3">
+                        <i class="fas fa-map-marker-alt text-danger me-1"></i> Saliendo desde @vuelo.Origen
+                    </p>
+
+                    <div class="bg-light rounded-3 p-2 d-flex justify-content-around text-center mb-3">
+                        <div>
+                            <small class="text-muted d-block small">SALIDA</small>
+                            <span class="fw-bold small">@vuelo.FechaSalida.ToString("dd MMM")</span>
+                        </div>
+                        <div class="border-start"></div>
+                        <div>
+                            <small class="text-muted d-block small">HORA</small>
+                            <span class="fw-bold small">@vuelo.FechaSalida.ToString("hh:mm tt")</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        @* Usamos la variable 'disponibles' calculada arriba *@
+                        <span class="small @(disponibles < 10 ? "text-danger fw-bold" : "text-muted")">
+                            <i class="fas fa-chair me-1"></i> @disponibles disponibles
+                        </span>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-white border-0 pb-3">
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <a asp-controller="Home" asp-action="SeleccionarAsiento" asp-route-id="@vuelo.Id"
+                           class="btn btn-primary w-100 rounded-pill fw-bold py-2 @(disponibles <= 0 ? "disabled" : "")">
+                            @(disponibles <= 0 ? "Vuelo Lleno" : "Seleccionar Asiento")
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary w-100 rounded-pill py-2">
+                            <i class="fas fa-lock me-2"></i>Inicia sesión para reservar
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
