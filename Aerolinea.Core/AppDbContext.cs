@@ -1,5 +1,6 @@
 ﻿using Aerolinea.Core.Models;
 using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 
 namespace Aerolinea.Core
@@ -37,8 +38,11 @@ namespace Aerolinea.Core
         {
             if (!optionsBuilder.IsConfigured)
             {
-                // Conexión centralizada a la base de datos de Somee
-                optionsBuilder.UseSqlServer("workstation id=AerolineaDB_INTEC.mssql.somee.com;packet size=4096;user id=Miguelg1223_SQLLogin_1;pwd=l2vyvmj4dl;data source=AerolineaDB_INTEC.mssql.somee.com;persist security info=False;initial catalog=AerolineaDB_INTEC;TrustServerCertificate=True");
+                // La caja de escritorio y las herramientas de EF leen la conexión del entorno (ver README)
+                var conexion = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection");
+                if (string.IsNullOrWhiteSpace(conexion))
+                    throw new InvalidOperationException("Falta la conexión a la base de datos: define ConnectionStrings__DefaultConnection (ver README).");
+                optionsBuilder.UseSqlServer(conexion);
             }
         }
 

@@ -1,0 +1,22 @@
+name: Compilar
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # La caja es WinForms: necesita Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 9.0.x
+      - run: dotnet build Aerolinea.API/Aerolinea.API.csproj -c Release
+      - run: dotnet build SistemaAerolinea.Web/SistemaAerolinea.Web.csproj -c Release
+      - run: dotnet build Aerolinea.Caja/Aerolinea.Caja.csproj -c Release
