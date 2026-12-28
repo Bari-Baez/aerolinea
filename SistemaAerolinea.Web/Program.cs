@@ -9,7 +9,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 
 // 2. Conectar al Core (Base de Datos Central)
-builder.Services.AddDbContext<AppDbContext>();
+builder.Services.AddDbContext<AppDbContext>(options =>
+{
+    var conexion = builder.Configuration.GetConnectionString("DefaultConnection");
+    if (!string.IsNullOrWhiteSpace(conexion)) options.UseSqlServer(conexion);
+});
 
 // 3. NUEVO: Registrar el Servicio de API 
 // Esto permite que el HomeController y AccountController puedan usar "ApiService"

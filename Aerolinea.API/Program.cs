@@ -18,7 +18,10 @@ builder.Services.AddControllers()
 
 // Conectar a la base de datos
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+{
+    var conexion = builder.Configuration.GetConnectionString("DefaultConnection");
+    if (!string.IsNullOrWhiteSpace(conexion)) options.UseSqlServer(conexion);
+});
 
 // ✅ AGREGAR SWAGGER (Documentación de API)
 builder.Services.AddEndpointsApiExplorer();
